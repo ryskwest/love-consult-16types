@@ -3,11 +3,17 @@
 import { useEffect, useRef, useState } from "react";
 import ResultView from "@/components/ResultView";
 import TypeGrid from "@/components/TypeGrid";
-import { requestAdvice } from "@/lib/consult";
+import {
+  ConsultError,
+  ERROR_MESSAGES,
+  NON_RETRYABLE,
+  requestAdvice,
+} from "@/lib/consult";
 import {
   MAX_MESSAGE_LENGTH,
   SITUATIONS,
   type Advice,
+  type ConsultErrorCode,
   type ConsultInput,
   type PartnerType,
   type Situation,
@@ -45,6 +51,7 @@ export default function ConsultationFlow() {
   const [message, setMessage] = useState("");
 
   const [advice, setAdvice] = useState<Advice | null>(null);
+  const [errorCode, setErrorCode] = useState<ConsultErrorCode>("network");
 
   const headingRef = useRef<HTMLHeadingElement>(null);
   const isFirstRender = useRef(true);
@@ -77,7 +84,8 @@ export default function ConsultationFlow() {
       const result = await requestAdvice(input);
       setAdvice(result);
       setView("result");
-    } catch {
+    } catch (e) {
+      setErrorCode(e instanceof ConsultError ? e.code : "network");
       setView("error");
     }
   }
@@ -297,9 +305,10 @@ export default function ConsultationFlow() {
           )}
 
           {view === "error" && (
-            <p className="leading-7 text-ink-soft">
-              通信がうまくいかなかったようです。入力した内容は残っているので、もう一度送信してください。
-            </p>
+            <div className="space-y-3 leading-7 text-ink-soft">
+              <p>{ERROR_MESSAGES[errorCode]}</p>
+              <p className="text-sm">入力した内容は残っています。</p>
+            </div>
           )}
         </div>
       </main>
@@ -333,20 +342,32 @@ export default function ConsultationFlow() {
 
           {view === "error" && (
             <>
-              <button
-                type="button"
-                onClick={editMessage}
-                className={SECONDARY_BUTTON}
-              >
-                内容を直す
-              </button>
-              <button
-                type="button"
-                onClick={() => void submit()}
-                className={PRIMARY_BUTTON}
-              >
-                もう一度送る
-              </button>
+              {NON_RETRYABLE.includes(errorCode) ? (
+                <button
+                  type="button"
+                  onClick={editMessage}
+                  className={PRIMARY_BUTTON}
+                >
+                  内容を直す
+                </button>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    onClick={editMessage}
+                    className={SECONDARY_BUTTON}
+                  >
+                    内容を直す
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void submit()}
+                    className={PRIMARY_BUTTON}
+                  >
+                    もう一度送る
+                  </button>
+                </>
+              )}
             </>
           )}
 

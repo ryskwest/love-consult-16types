@@ -89,12 +89,6 @@ export default function ResultView({ advice, input }: Props) {
           {input.message}
         </p>
       </details>
-
-      {advice.isDummy && (
-        <p className="text-xs leading-6 text-ink-soft">
-          ※ 今表示している内容はダミーです(AIにはまだ接続していません)。
-        </p>
-      )}
     </div>
   );
 }

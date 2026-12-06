@@ -30,8 +30,6 @@ export type ConsultInput = {
 };
 
 export type Advice = {
-  /** ダミーデータかどうか(API接続後は false にする) */
-  isDummy: boolean;
   /** 気持ちの受け止め */
   summary: string;
   /** タイプから見えるヒント */
@@ -43,6 +41,17 @@ export type Advice = {
   sampleMessage: string;
   closing: string;
 };
+
+/** /api/consult が返すエラーの種類(クライアントとサーバーで共有) */
+export type ConsultErrorCode =
+  | "invalid_request" // 入力の形式が正しくない
+  | "message_too_long" // 相談内容が上限を超えている
+  | "rate_limited" // 短時間に送りすぎ
+  | "server_misconfigured" // APIキー未設定など、サーバー側の設定不備
+  | "upstream_error" // Anthropic API との通信に失敗
+  | "invalid_response" // AIの返答がJSONとして読み取れない
+  | "timeout" // 時間切れ
+  | "network"; // 端末側の通信エラー
 
 export function getSituationLabel(id: Situation): string {
   return SITUATIONS.find((s) => s.id === id)?.label ?? id;
